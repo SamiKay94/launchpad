@@ -112,3 +112,7 @@ scripts/install-skills.sh    installiert die Skill-Gruppen
 ```
 
 Geprüft am 8. Dezember 2026: Skill-Namen in den Repos, Installation aller Gruppen mit `skills@1.10.1` für Claude Code und Codex.
+
+## Lizenz
+
+MIT, siehe [LICENSE](LICENSE). Die installierten Skills anderer Autoren haben ihre eigenen Lizenzen.
