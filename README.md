@@ -25,7 +25,7 @@ Voraussetzung: Node.js (für `npx`). Die Befehle installieren für **Claude Code
 ### 1. launchpad selbst
 
 ```bash
-npx -y skills@1.10.1 add <dein-github-name>/launchpad -g -a claude-code -a codex -y
+npx -y skills@1.10.1 add SamiKay94/launchpad -g -a claude-code -a codex -y
 ```
 
 ### 2. Skills, die launchpad nutzt
