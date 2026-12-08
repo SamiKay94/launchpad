@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Libre+Caslon+Text:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ruhig, sachlich, ein Arbeitswerkzeug für viele Abende
+   IDEA: Laufzettel / Flug-Checkliste, Stufe für Stufe abhaken
+   PICTURE: großer Fortschritt mit dem nächsten offenen Schritt, darunter die Checkliste selbst
+   COLOUR and TYPE: weiß, Tinte #14161a, ein tiefes Petrol #0b5d63; Libre Caslon für Titel, Inter für alles andere
+   LAYOUT: eine ruhige Spalte bis 880px, Stufen als Bänder, Prompts als kopierbare Blöcke */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e6ecec);--mute:light-dark(#5b636b,#95a3a6);--rule:light-dark(#dde2e5,#243035);--acc:light-dark(#0b5d63,#5cc2c9);--acc-bg:light-dark(#e8f2f2,#12282a);--code:light-dark(#f4f6f7,#111d20);--warn:light-dark(#8a4b08,#f0b36a);--warn-bg:light-dark(#fbf3e8,#2a2013)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;line-height:1.08;text-wrap:balance;margin:0}
+.wrap{max-width:880px;margin:0 auto;padding:0 max(5vw,16px)}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.top{padding:clamp(28px,5vw,56px) 0 24px}
+.top h1{font-size:clamp(32px,5vw,48px)}
+.lead{color:var(--mute);max-width:62ch;margin:12px 0 0}
+.meter{margin:28px 0 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:end}
+.big{font-family:"Libre Caslon Text",Georgia,serif;font-size:clamp(44px,8vw,72px);line-height:1;color:var(--acc)}
+.big small{font-size:.38em;color:var(--mute)}
+.bar{height:10px;background:var(--rule);border-radius:5px;overflow:hidden;margin-bottom:12px}
+.bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .4s}
+.next{margin-top:22px;border:1px solid var(--rule);border-left:4px solid var(--acc);padding:14px 16px;border-radius:6px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.next b{display:block;font-weight:600}
+.next span{color:var(--mute);font-size:14px}
+.btn{min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--acc);background:var(--acc);color:var(--bg);font-weight:500}
+.btn.ghost{background:transparent;color:var(--acc)}
+.status{font-size:13px;color:var(--mute);margin-top:10px}
+
+.nav{display:flex;gap:6px;padding:10px 0;border-block:1px solid var(--rule);background:var(--bg);overflow-x:auto;scrollbar-width:thin}
+@media(min-width:900px){.nav{position:sticky;top:0;z-index:5}}
+.nav a{flex:none;text-decoration:none;color:var(--ink);font-size:14px;padding:8px 12px;border-radius:999px;border:1px solid var(--rule);white-space:nowrap}
+.nav a.done{background:var(--acc-bg);border-color:var(--acc);color:var(--acc)}
+.nav a em{font-style:normal;color:var(--mute);margin-left:6px}
+
+.stage{padding:40px 0 8px;border-bottom:1px solid var(--rule)}
+.shead{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 18px;align-items:baseline}
+.num{font-family:"Libre Caslon Text",Georgia,serif;font-size:44px;color:var(--acc);line-height:1}
+.shead h2{font-size:clamp(28px,4vw,36px)}
+.who{grid-column:2;color:var(--mute);font-size:15px}
+.goal{grid-column:2;margin:6px 0 0;max-width:66ch}
+.hint{margin:16px 0 0;padding:12px 14px;border-radius:6px;background:var(--warn-bg);color:var(--warn);font-size:15px}
+
+ol.steps{list-style:none;margin:22px 0 0;padding:0}
+.step{display:grid;grid-template-columns:44px minmax(0,1fr);gap:0 10px;padding:14px 0;border-top:1px solid var(--rule)}
+.step:first-child{border-top:0}
+.tick{width:44px;height:44px;display:grid;place-items:center}
+.tick input{width:24px;height:24px;accent-color:var(--acc);margin:0;cursor:pointer}
+.step.is-done .ttl{color:var(--mute);text-decoration:line-through;text-decoration-thickness:1px}
+.ttl{font-weight:600;padding-top:10px}
+.ttl .k{font-weight:500;font-size:12px;color:var(--acc);border:1px solid var(--acc);border-radius:4px;padding:1px 6px;margin-left:8px;vertical-align:2px;white-space:nowrap}
+.note{color:var(--mute);font-size:15px;margin:6px 0 0;max-width:66ch}
+.pbox{position:relative;margin-top:10px}
+.pbox pre{margin:0;background:var(--code);border:1px solid var(--rule);border-radius:6px;padding:14px 16px;padding-right:96px;white-space:pre-wrap;font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace}
+.copy{position:absolute;top:8px;right:8px;min-height:36px;padding:0 12px;border-radius:5px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);font-size:14px}
+.copy.ok{border-color:var(--acc);color:var(--acc)}
+ul.list{margin:8px 0 0;padding-left:20px;font-size:15px}
+
+details.branch{margin-top:10px;border:1px dashed var(--rule);border-radius:6px;padding:0 14px}
+details.branch summary{min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer;font-size:15px;list-style:none}
+details.branch summary::-webkit-details-marker{display:none}
+details.branch summary::before{content:"↳";color:var(--acc);font-weight:600}
+details.branch[open]{padding-bottom:12px}
+details.branch p{margin:0 0 8px;font-size:15px}
+
+.gate{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
+.gate .btn{min-width:150px}
+.choice{display:grid;gap:8px;margin-top:10px}
+.choice label{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;align-items:start;padding:10px 12px;border:1px solid var(--rule);border-radius:6px;cursor:pointer;font-size:15px}
+.choice label.on{border-color:var(--acc);background:var(--acc-bg)}
+.choice input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--acc)}
+textarea{width:100%;min-height:88px;margin-top:8px;font:16px/1.5 Inter,system-ui,sans-serif;padding:10px 12px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink)}
+.cfg{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline;margin-top:8px;font-size:14px}
+.chip{display:inline-flex;gap:6px;align-items:center;padding:3px 9px;border-radius:999px;border:1px solid var(--rule);font-weight:500;white-space:nowrap;font-size:13px}
+.chip.e-up{border-color:var(--acc);color:var(--acc)}.chip.e-max{background:var(--acc);border-color:var(--acc);color:var(--bg)}.chip.e-down{color:var(--mute)}
+.why{color:var(--mute)}
+.seg{display:inline-flex;flex-wrap:wrap;margin-top:10px;border:1px solid var(--rule);border-radius:8px;padding:3px;gap:3px}
+.seg button{min-height:40px;padding:0 14px;border:0;border-radius:6px;background:transparent;color:var(--ink);font-size:14px}
+.seg button.on{background:var(--acc);color:var(--bg);font-weight:500}
+.legend{margin-top:22px;border-top:1px solid var(--rule);padding-top:14px;font-size:15px}
+.legend summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
+.legend dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;margin:6px 0 0}.legend dt{font-weight:600}.legend dd{margin:0;color:var(--mute)}
+@media(max-width:600px){.legend dl{grid-template-columns:minmax(0,1fr)}.legend dd{margin-bottom:6px}}
+.foot{padding:32px 0 56px;color:var(--mute);font-size:14px;display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+dialog{border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);max-width:420px;padding:20px}
+dialog::backdrop{background:rgb(0 0 0 / .4)}
+@media(max-width:600px){.meter{grid-template-columns:minmax(0,1fr)}.pbox pre{padding-right:16px;padding-top:52px}.step{grid-template-columns:40px minmax(0,1fr)}.num{font-size:36px}}
+
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<div id="root"><div class="wrap"><p class="lead" style="padding-top:48px">Laufzettel wird geladen…</p></div></div>
+<script>{
+const D=/*__DATA__*/null;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LK='launchpad-'+(D.storageKey||'laufzettel');
+const X=D.defaults100x||{builder:'Opus · max',judge:{h:'Judge · high',vh:'Judge · very high'}};
+const CH=D.choices||{};
+const S=D.stages||[];
+let st={checks:{},gates:{},choice:{},mode:{},ts:0};
+try{const l=JSON.parse(localStorage.getItem(LK)||'null');if(l)st={...st,...l}}catch(e){}
+for(const k of ['checks','gates','choice','mode'])if(!st[k]||typeof st[k]!=='object')st[k]={};
+let notes={};try{notes=JSON.parse(localStorage.getItem(LK+'-notes')||'{}')}catch(e){}
+let canStore=true;try{localStorage.setItem(LK+'-t','1');localStorage.removeItem(LK+'-t')}catch(e){canStore=false}
+
+const EC={low:'e-down',med:'',high:'e-up',xhigh:'e-up',max:'e-max'};
+function cfg(m){
+ if(!m)return '';
+ if(!Array.isArray(m)&&m.x)return `<div class="cfg"><span class="chip">100x bauen: ${esc(X.builder)}</span><span class="chip${m.x==='vh'?' e-up':''}">Judge: ${esc((X.judge||{})[m.x]||m.x)}</span>${m.why?`<span class="why">${esc(m.why)}</span>`:''}</div>`;
+ if(Array.isArray(m))return `<div class="cfg"><span class="chip ${EC[m[1]]||''}">${esc(m[0])} · ${esc(m[1])}</span>${m[2]?`<span class="why">${esc(m[2])}</span>`:''}</div>`;
+ return '';
+}
+const pbox=t=>`<div class="pbox"><pre>${esc(t)}</pre><button class="copy" type="button">Kopieren</button></div>`;
+const branch=(b,open)=>`<details class="branch"${open?' open':''}><summary>Abzweigung: ${esc(b.title)}</summary>${cfg(b.model)}${b.text?`<p>${esc(b.text)}</p>`:''}${(b.prompts||[]).map(pbox).join('')}</details>`;
+const modeOf=x=>st.mode[x.id]||(x.run.default||'day');
+const P=D.invokePrefix||'/';
+const runText=x=>modeOf(x)==='night'?`${P}100x-overnight ${x.run.body} For ${x.run.hours||8} hours.`:`${P}100x ${x.run.body}`;
+function runHtml(x){const m=modeOf(x),h=x.run.hours||8;return `<div class="seg" role="radiogroup" aria-label="Wann läuft der Bau?"><button type="button" role="radio" aria-checked="${m==='day'}" class="${m==='day'?'on':''}" data-mode="${esc(x.id)}" data-v="day">Jetzt · ${P}100x</button><button type="button" role="radio" aria-checked="${m==='night'}" class="${m==='night'?'on':''}" data-mode="${esc(x.id)}" data-v="night">Über Nacht · ${P}100x-overnight</button></div><p class="note">${m==='night'?`Läuft bis zu ${h} Stunden ohne dich und endet mit einem Bericht.`:'Läuft, während du in der Nähe bist. Rechne trotzdem mit Stunden.'}</p>`+pbox(runText(x))}
+const isDone=id=>{if(id.endsWith('::gate'))return st.gates[id.slice(0,-6)]==='ok';const s=findStep(id);if(s&&s.choice)return !!st.choice[s.choice];return !!st.checks[id]};
+function findStep(id){for(const s of S){for(const x of s.steps||[])if(x.id===id)return x;if(s.after&&s.after.id===id)return s.after}return null}
+const allIds=()=>{const a=[];S.forEach(s=>{(s.steps||[]).forEach(x=>a.push(x.id));if(s.gate)a.push(s.id+'::gate');if(s.after)a.push(s.after.id)});return a};
+const stageIds=s=>[...(s.steps||[]).map(x=>x.id),...(s.gate?[s.id+'::gate']:[]),...(s.after?[s.after.id]:[])];
+
+function stepHtml(x){
+ const d=isDone(x.id);
+ let h=`<li class="step${d?' is-done':''}" id="${esc(x.id)}"><div class="tick">${x.choice?'':`<input type="checkbox" data-c="${esc(x.id)}" aria-label="${esc(x.title)} erledigt"${d?' checked':''}>`}</div><div><div class="ttl">${esc(x.title)}${x.kind?`<span class="k">${esc(x.kind)}</span>`:''}</div>${cfg(x.model)}`;
+ if(x.note)h+=`<p class="note">${esc(x.note)}</p>`;
+ if(x.list)h+=`<ul class="list">${x.list.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>`;
+ if(x.prompt)h+=pbox(x.prompt);
+ if(x.run)h+=runHtml(x);
+ if(x.choice&&CH[x.choice]){const c=CH[x.choice];h+=`<div class="choice" role="radiogroup">${Object.entries(c.options||{}).map(([k,v])=>`<label class="${st.choice[x.choice]===k?'on':''}"><input type="radio" name="ch-${esc(x.choice)}" data-ch="${esc(x.choice)}" value="${esc(k)}"${st.choice[x.choice]===k?' checked':''}><span><b>${esc(v[0])}</b><br>${esc(v[1]||'')}</span></label>`).join('')}</div>`}
+ (x.branches||[]).forEach(b=>h+=branch(b));
+ return h+'</div></li>';
+}
+function gateHtml(s){
+ const g=st.gates[s.id];
+ let h=`<li class="step${g==='ok'?' is-done':''}" id="${esc(s.id)}::gate"><div class="tick"></div><div><div class="ttl">Tor: ${esc(s.gate)}<span class="k">Tor</span></div><p class="note">Das prüft ihr selbst, kein Agent.</p>`;
+ h+=!g?`<div class="gate"><button class="btn" data-g="${esc(s.id)}" data-v="ok" type="button">Tor erreicht</button><button class="btn ghost" data-g="${esc(s.id)}" data-v="no" type="button">Noch nicht</button></div>`:`<div class="gate"><button class="btn ghost" data-g="${esc(s.id)}" data-v="" type="button">${g==='ok'?'Tor zurücksetzen':'Tor erneut prüfen'}</button></div>`;
+ if(g==='no'){
+  const v=notes[s.id]||'',fp=D.feedbackPrompt||'Hier sind unsere Beobachtungen: {N}.';
+  h+=`<details class="branch" open><summary>Abzweigung: Beobachtungen zurück in den Bau</summary>${cfg(D.feedbackModel)}<p>Schreibt auf, was nicht passt. Der Prompt füllt sich mit. Danach den Abschluss erneut laufen lassen und das Tor neu prüfen.</p><label for="n-${esc(s.id)}" class="note">Eure Beobachtungen</label><textarea id="n-${esc(s.id)}" data-n="${esc(s.id)}">${esc(v)}</textarea>${pbox(fp.split('{N}').join(v.trim()||'[NOTIZEN]'))}</details>`;
+  if(s.gateNo)h+=branch(s.gateNo);
+ }
+ return h+'</div></li>';
+}
+function render(){
+ const ids=allIds(),done=ids.filter(isDone).length,next=ids.find(i=>!isDone(i));
+ let nt='Alles erledigt.',ns='';
+ if(next){const s=S.find(s=>stageIds(s).includes(next));ns=s?s.name:'';const x=findStep(next);nt=x?x.title:('Tor: '+(s?s.gate:''))}
+ const pct=ids.length?Math.round(done/ids.length*100):0;
+ let h=`<header class="wrap top"><h1>${esc(D.title)}</h1>${D.lead?`<p class="lead">${esc(D.lead)}</p>`:''}
+ <div class="meter"><div class="big">${done}<small> / ${ids.length}</small></div><div><div class="bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Fortschritt"><i style="width:${pct}%"></i></div><div class="note" style="margin:0">${pct} % erledigt</div></div></div>
+ <div class="next"><div><span>${next?'Als Nächstes · '+esc(ns):'Fertig'}</span><b>${esc(nt)}</b></div>${next?`<button class="btn" type="button" data-go="${esc(next)}">Hinspringen</button>`:''}</div>
+ <p class="status">${canStore?'Stand wird in diesem Browser gespeichert. Für ein anderes Gerät: exportieren und dort importieren.':'Dieser Browser speichert nichts. Exportiere den Stand, bevor du die Seite schließt.'}</p>
+ <div class="tools"><button class="btn ghost" type="button" id="exp">Stand exportieren</button><label class="btn ghost" style="display:inline-flex;align-items:center">Stand importieren<input class="vh" type="file" id="imp" accept="application/json"></label></div>
+ ${D.legend&&D.legend.length?`<details class="legend"><summary>Modelle und Effort: so liest du die Angaben</summary><dl>${D.legend.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl></details>`:''}</header>
+ <nav class="nav wrap" aria-label="Stufen">${S.map(s=>{const ii=stageIds(s),a=ii.filter(isDone).length;return `<a href="#${esc(s.id)}" class="${a===ii.length?'done':''}">${s.num&&s.num!=='–'?esc(s.num)+' ':''}${esc(s.name)}<em>${a}/${ii.length}</em></a>`}).join('')}</nav><main class="wrap">`;
+ S.forEach(s=>{
+  h+=`<section class="stage" id="${esc(s.id)}"><div class="shead"><div class="num">${esc(s.num||'')}</div><h2>${esc(s.name)}</h2>${s.who?`<div class="who">${esc(s.who)}</div>`:''}${s.goal?`<p class="goal">${esc(s.goal)}</p>`:''}</div>`;
+  if(s.choiceHint&&CH[s.choiceHint]){const c=CH[s.choiceHint],v=st.choice[s.choiceHint];const t=v?(c.hints||{})[v]:c.missingHint;if(t)h+=`<p class="hint">${esc(t)}</p>`}
+  h+='<ol class="steps">'+(s.steps||[]).map(stepHtml).join('');
+  if(s.gate)h+=gateHtml(s);
+  if(s.after)h+=stepHtml(s.after);
+  h+='</ol></section>';
+ });
+ h+=`</main><footer class="wrap foot"><span>${esc(D.footer||'')}</span><button class="btn ghost" type="button" id="reset">Alles zurücksetzen</button></footer>
+ <dialog id="dlg"><p style="margin-top:0">Alle Häkchen, Tore und Auswahlen zurücksetzen?</p><div class="gate"><button class="btn" id="dyes" type="button">Zurücksetzen</button><button class="btn ghost" id="dno" type="button">Abbrechen</button></div></dialog>`;
+ document.getElementById('root').innerHTML=h;
+}
+function save(){st.ts=Date.now();try{localStorage.setItem(LK,JSON.stringify(st))}catch(e){}}
+function changed(){save();const y=scrollY;render();scrollTo(0,y)}
+
+document.addEventListener('change',e=>{
+ const t=e.target;
+ if(t.dataset.c){st.checks[t.dataset.c]=t.checked;changed()}
+ else if(t.dataset.ch){st.choice[t.dataset.ch]=t.value;changed()}
+ else if(t.id==='imp'&&t.files&&t.files[0]){const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(o&&o.state){st={checks:{},gates:{},choice:{},mode:{},...o.state};notes=o.notes||{};try{localStorage.setItem(LK+'-notes',JSON.stringify(notes))}catch(x){}changed()}}catch(x){alertBox('Die Datei ist kein gültiger Laufzettel-Stand.')}};r.readAsText(t.files[0])}
+});
+document.addEventListener('input',e=>{
+ const t=e.target;if(!t.dataset.n)return;
+ notes[t.dataset.n]=t.value;try{localStorage.setItem(LK+'-notes',JSON.stringify(notes))}catch(x){}
+ const pre=t.parentElement.querySelector('.pbox pre');if(pre)pre.textContent=(D.feedbackPrompt||'Hier sind unsere Beobachtungen: {N}.').split('{N}').join(t.value.trim()||'[NOTIZEN]');
+});
+function alertBox(msg){const d=document.getElementById('dlg');d.querySelector('p').textContent=msg;d.querySelector('#dyes').hidden=true;d.showModal&&d.showModal()}
+document.addEventListener('click',async e=>{
+ const t=e.target.closest('button');if(!t)return;
+ if(t.classList.contains('copy')){
+  const pre=t.parentElement.querySelector('pre'),txt=pre.textContent;
+  try{await navigator.clipboard.writeText(txt);t.textContent='Kopiert';t.classList.add('ok')}
+  catch(x){const r=document.createRange();r.selectNodeContents(pre);const s=getSelection();s.removeAllRanges();s.addRange(r);t.textContent='Markiert, jetzt kopieren'}
+  setTimeout(()=>{t.textContent='Kopieren';t.classList.remove('ok')},1800);
+ }
+ else if(t.dataset.mode){st.mode[t.dataset.mode]=t.dataset.v;changed()}
+ else if(t.dataset.g!==undefined){const v=t.dataset.v;if(v)st.gates[t.dataset.g]=v;else delete st.gates[t.dataset.g];changed()}
+ else if(t.dataset.go){const el=document.getElementById(t.dataset.go);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});const i=el.querySelector('input,button');if(i)i.focus({preventScroll:true})}}
+ else if(t.id==='exp'){const blob=new Blob([JSON.stringify({storageKey:D.storageKey,state:st,notes},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(D.storageKey||'laufzettel')+'-stand.json';document.body.appendChild(a);a.click();a.remove()}
+ else if(t.id==='reset'){const d=document.getElementById('dlg');d.querySelector('p').textContent='Alle Häkchen, Tore und Auswahlen zurücksetzen?';d.querySelector('#dyes').hidden=false;d.showModal&&d.showModal()}
+ else if(t.id==='dno'){document.getElementById('dlg').close()}
+ else if(t.id==='dyes'){document.getElementById('dlg').close();st={checks:{},gates:{},choice:{},mode:{},ts:0};notes={};try{localStorage.removeItem(LK+'-notes')}catch(x){}changed()}
+});
+render();
+}
+</script>
+</body>
+</html>

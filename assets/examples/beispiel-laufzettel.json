@@ -1,0 +1,887 @@
+{
+ "title": "Haus bauen: Laufzettel",
+ "lead": "Alle Prompts aus PROMPTS.md in der richtigen Reihenfolge. Hak ab, was erledigt ist.",
+ "storageKey": "haus-laufzettel",
+ "defaults100x": {
+  "builder": "Opus 5.5 · max",
+  "judge": {
+   "h": "Astra 6.2 · high",
+   "vh": "Astra 6.2 · very high"
+  }
+ },
+ "feedbackPrompt": "Hier sind unsere Beobachtungen aus dem Alltag: {N}. Ordne jede ein: Fehler, Wunsch oder gehört nach 1.0. Trag sie in PLAN.md ein und behebe die Fehler dieser Stufe. Wünsche setzt du erst um, wenn wir beide zugestimmt haben.",
+ "feedbackModel": [
+  "Sonnet",
+  "med",
+  "Bei vielen oder verzwickten Fehlern lieber Opus high."
+ ],
+ "choices": {
+  "schutz": {
+   "options": {
+    "a": [
+     "Voreinander",
+     "Zugriffsregeln und Verschlüsselung mit Schlüsseln pro Person auf dem Server. Agenten können auch in Privaträumen im Hintergrund arbeiten. Du als Betreiber kämest technisch heran."
+    ],
+    "b": [
+     "Auch vor dem Betreiber",
+     "Ende-zu-Ende mit Schlüsseln auf dem Gerät. Suche in Privaträumen nur auf dem Gerät, private Agenten nur auf Anstoß der Person, keine privaten Hintergrundjobs."
+    ],
+    "c": [
+     "Gemischt",
+     "Je nach Datenart. Welche Art wie geschützt ist, steht in VERFASSUNG.md."
+    ]
+   },
+   "hints": {
+    "a": "Gewählt: Schutz voreinander. Agenten dürfen in Privaträumen auch im Hintergrund arbeiten, nur für die Person, der der Raum gehört.",
+    "b": "Gewählt: Ende-zu-Ende. Plant in dieser Stufe keine Hintergrundjobs in Privaträumen ein. Suche dort läuft nur auf dem Gerät.",
+    "c": "Gewählt: gemischt. Prüft bei jeder neuen Funktion in VERFASSUNG.md, wie die betroffene Datenart geschützt ist."
+   },
+   "missingHint": "Der Schutz der Privaträume ist noch nicht festgehalten (Stufe 0)."
+  }
+ },
+ "legend": [
+  [
+   "100x-Läufe",
+   "Builder Opus 5.5 auf max, Judge Astra 6.2 auf high; very high bei Kern, Beta und RC."
+  ],
+  [
+   "Effort",
+   "low · med · high · xhigh · max. Standard med."
+  ]
+ ],
+ "footer": "Beispiel: Laufzettel eines echten Projekts (Haushalts-Agentensystem) als Vorlage für Struktur und Ton.",
+ "stages": [
+  {
+   "id": "prep",
+   "num": "–",
+   "name": "Vorbereitung",
+   "who": "Du allein, einmalig",
+   "goal": "Projekt, 100x und alle Skills bereitstellen. Hier gibt es noch keine Prompts an einen Bau-Agenten.",
+   "steps": [
+    {
+     "id": "p1",
+     "kind": "Handgriff",
+     "title": "Projekt auf better-fullstack.dev erzeugen",
+     "note": "Vorschlag aus dem Bauplan: TanStack Router, PWA, Convex, Better-Auth, AI SDK, Vite+ mit Oxlint. Mit Convex legt better-fullstack immer ein Monorepo an."
+    },
+    {
+     "id": "p2",
+     "kind": "Handgriff",
+     "title": "100x installieren (Node 22 oder neuer) und einrichten",
+     "note": "Fragt nach deinem Abo und legt fest, welches Modell baut und welches prüft.",
+     "prompt": "/100x-setup",
+     "model": {
+      "x": "h",
+      "why": "Diese Belegung stellst du hier einmal ein. Sie gilt für alle 100x-Läufe."
+     },
+     "branches": [
+      {
+       "title": "Kein Modell eines zweiten Anbieters",
+       "text": "Dann prüft ein kleineres Modell desselben Anbieters, oder der Lauf endet als UNREVIEWED. Für den Prototyp reicht das, ab dem Kern lohnt sich ein zweiter Prüfer."
+      },
+      {
+       "title": "Kleines Abo",
+       "text": "Ein 100x-Lauf braucht spürbar Kontingent. Das lite-Preset spart:",
+       "prompts": [
+        "100x config preset lite --global"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "p3",
+     "kind": "Handgriff",
+     "title": "Skills installieren",
+     "note": "Heißt ein Befehl nach der Installation anders, etwa /emil:review-animations, nimm den installierten Namen.",
+     "list": [
+      "grill-me, improve-codebase-architecture (mattpocock/skills)",
+      "deslop (cursor/plugins, cursor-team-kit)",
+      "thermos mit thermo-nuclear-review und thermo-nuclear-code-quality-review (cursor/plugins, thermos)",
+      "create-verification-skill und maintain-verification-skill (cursor/plugins, pstack)",
+      "migrate-oxlint-config (cloudflare/oxlint-config)",
+      "impeccable (pbakaus/impeccable)",
+      "jakubkrehel/skills",
+      "emilkowalski/skills"
+     ]
+    },
+    {
+     "id": "p4",
+     "kind": "Handgriff",
+     "title": "BRIEF.md ins Repo legen"
+    }
+   ]
+  },
+  {
+   "id": "s0",
+   "num": "0",
+   "name": "Verfassung",
+   "who": "Ihr beide, ohne Code",
+   "goal": "Die zehn nervigsten Haushaltsaufgaben und alle offenen Punkte aus BRIEF.md klären. Ergebnis: VERFASSUNG.md.",
+   "steps": [
+    {
+     "id": "s0-1",
+     "kind": "Prompt",
+     "title": "Verfassungsrunde zu zweit",
+     "prompt": "/grill-me Lies BRIEF.md. Wir sitzen zu zweit davor. Frag uns nach den zehn Haushaltsaufgaben, die uns am meisten nerven, und kläre jeden Punkt unter „Noch offen“. Eine Regel gilt erst, wenn wir beide zugestimmt haben. Sind wir uns uneinig, frag nach und entscheide nicht. Schreib das Ergebnis erst nach unserer Bestätigung in VERFASSUNG.md und vermerke bei jeder Regel, wer zugestimmt hat. Übertrag die Entscheidungen in BRIEF.md.",
+     "model": [
+      "Opus",
+      "high",
+      "Gute Rückfragen und sauberes Festhalten von Uneinigkeit sind hier wichtiger als Tempo."
+     ],
+     "branches": [
+      {
+       "title": "Ihr seid euch bei einer Regel nicht einig",
+       "text": "Die Regel bleibt offen und steht in VERFASSUNG.md als offen. Weiterbauen geht, solange sie die nächste Stufe nicht betrifft."
+      }
+     ]
+    },
+    {
+     "id": "s0-2",
+     "kind": "Entscheidung",
+     "title": "Schutz der Privaträume festhalten",
+     "note": "Davon hängt ab, was Agenten in euren Privaträumen tun können. Hier festgehalten, erscheinen die Folgen in den späteren Stufen.",
+     "choice": "schutz"
+    }
+   ],
+   "gate": "Ihr habt beide zugestimmt."
+  },
+  {
+   "id": "s1",
+   "num": "1",
+   "name": "Prototyp",
+   "who": "Ihr beide schaut es an",
+   "goal": "Klickbare Varianten der Kernflächen mit erfundenen Daten. Der Prototyp wird danach weggeworfen.",
+   "steps": [
+    {
+     "id": "s1-1",
+     "kind": "Prompt",
+     "title": "Produktkontext anlegen",
+     "prompt": "/impeccable init Lies BRIEF.md und VERFASSUNG.md.",
+     "model": [
+      "Sonnet",
+      "low",
+      "Liest nur und schreibt PRODUCT.md."
+     ]
+    },
+    {
+     "id": "s1-2",
+     "kind": "Prompt",
+     "title": "Visuelle Welt festlegen (zu zweit)",
+     "prompt": "/impeccable shape Wir sind zu zweit. Erarbeite mit uns die visuelle Welt von Haus und halte sie in DESIGN.md fest. Kein Look, der an Claude oder Anthropic erinnert.",
+     "model": [
+      "Opus",
+      "med",
+      "Geschmack und Gesprächsführung."
+     ]
+    },
+    {
+     "id": "s1-3",
+     "kind": "Prompt",
+     "title": "Drei Varianten bauen",
+     "note": "Dauert Stunden, weil jede Variante den vollen 100x-Ablauf durchläuft.",
+     "model": {
+      "x": "h",
+      "why": "Prototyp wird weggeworfen. Bei knappem Kontingent reicht hier auch Opus high als Builder."
+     },
+     "branches": [
+      {
+       "title": "Das ist zu lang oder zu teuer",
+       "text": "Dann Varianten nur für die wichtigste Fläche, mit Emil Kowalskis Prototyp-Skill:",
+       "prompts": [
+        "/prototype Baue drei deutlich verschiedene Varianten der Inbox mit einer wartenden Freigabe, nach DESIGN.md und mit erfundenen Daten."
+       ],
+       "model": [
+        "Opus",
+        "med",
+        "Varianten einer einzelnen Fläche."
+       ]
+      },
+      {
+       "title": "Lauf bricht ab oder hängt",
+       "text": "Erst den Stand ansehen, dann weitermachen lassen:",
+       "prompts": [
+        "/100x-status",
+        "/100x-continue"
+       ],
+       "model": {
+        "x": "h",
+        "why": "Läuft mit der 100x-Belegung des abgebrochenen Laufs weiter."
+       }
+      }
+     ],
+     "run": {
+      "body": "3 versions Baue einen klickbaren Prototyp von Inbox, Hausbuch, Protokoll, Chat mit Haus, Erfassen und Agenten-Einstellungen nach BRIEF.md und DESIGN.md. Nimm erfundene Daten für zwei Personen, eine Woche Verlauf und eine Freigabe, die gerade wartet. Kein echtes Backend, der Prototyp wird danach weggeworfen.",
+      "default": "day",
+      "hours": 8
+     }
+    },
+    {
+     "id": "s1-4",
+     "kind": "Handgriff",
+     "title": "Getrennt anschauen und jeweils einen Favoriten notieren",
+     "note": "Erst danach die Kritik laufen lassen, damit sie eure Wahl nicht vorprägt."
+    },
+    {
+     "id": "s1-5",
+     "kind": "Prompt",
+     "title": "Varianten vergleichen, ohne Empfehlung",
+     "prompt": "/impeccable critique Vergleiche die drei Varianten aus Sicht von zwei Menschen, die das täglich nebenbei nutzen. Empfiehl keine. Wir wählen danach. Halte unsere Wahl und was wir aus den anderen Varianten übernehmen im Abschnitt Prototyp in PLAN.md fest.",
+     "model": [
+      "Opus",
+      "high",
+      "Ein fairer Vergleich ohne Empfehlung braucht Urteilskraft."
+     ]
+    }
+   ],
+   "gate": "Ihr habt gemeinsam eine Richtung gewählt.",
+   "gateNo": {
+    "title": "Keine Variante passt",
+    "text": "Schreibt die Gründe auf und lasst die visuelle Welt neu erarbeiten:",
+    "prompts": [
+     "/impeccable shape Keine der drei Varianten passt, weil: [GRÜNDE]. Überarbeite DESIGN.md mit uns."
+    ],
+    "model": [
+     "Opus",
+     "med"
+    ]
+   }
+  },
+  {
+   "id": "s2",
+   "num": "2",
+   "name": "Kern",
+   "who": "Du im Alltag",
+   "goal": "Zuerst das Fundament, das alle Stufen tragen. Darauf Hausbuch, Chat mit Haus, Erfassen und Papierkram. Agenten dürfen nur Silent und Logged. Am Ende ist der Kern für euch erreichbar.",
+   "choiceHint": "schutz",
+   "steps": [
+    {
+     "id": "s2-branch",
+     "kind": "Handgriff",
+     "title": "Neuen Zweig für diese Stufe anlegen",
+     "note": "deslop und thermos prüfen nur die Änderungen gegenüber main. Ohne eigenen Zweig sehen sie nichts."
+    },
+    {
+     "id": "s2-1",
+     "kind": "Prompt",
+     "title": "Umfang, Zugänge und Identitäten klären",
+     "prompt": "/grill-me Lies BRIEF.md, VERFASSUNG.md und PLAN.md. Kläre mit mir den Umfang der Stufe Kern, die nötigen Zugänge und Konten und die Identität von Haus und den Spezialisten. Schreib das Ergebnis nach meiner Bestätigung als Abschnitt Kern in PLAN.md.",
+     "model": [
+      "Opus",
+      "high",
+      "Legt Umfang, Zugänge und Identitäten fest, auf denen alles aufbaut."
+     ]
+    },
+    {
+     "id": "s2-2",
+     "kind": "Prompt",
+     "title": "Strenge Lint-Regeln",
+     "prompt": "/migrate-oxlint-config",
+     "model": [
+      "Sonnet",
+      "low",
+      "Mechanische Umstellung, Regel für Regel."
+     ]
+    },
+    {
+     "id": "s2-3",
+     "kind": "Prompt",
+     "title": "Kern bauen, Fundament zuerst",
+     "model": {
+      "x": "vh",
+      "why": "Fundament mit Rechteprüfung und Datenräumen: Judge auf very high."
+     },
+     "branches": [
+      {
+       "title": "Lauf bricht ab oder hängt",
+       "text": "Erst den Stand ansehen, dann weitermachen lassen:",
+       "prompts": [
+        "/100x-status",
+        "/100x-continue"
+       ],
+       "model": {
+        "x": "h",
+        "why": "Läuft mit der 100x-Belegung des abgebrochenen Laufs weiter."
+       }
+      }
+     ],
+     "run": {
+      "body": "Baue die Stufe Kern laut PLAN.md. Halte die Regeln für den Bau aus BRIEF.md ein. Fang mit dem Fundament an, das alle späteren Stufen tragen: Anmeldung für zwei Personen, Datenräume mit dem Schutz aus VERFASSUNG.md, Rechteprüfung außerhalb des Modells mit allen vier Stufen, Protokoll mit Undo, Kostenmessung mit Stopp, Markierung von Fremdtext und Betrieb ohne Modell. Freigeschaltet sind nur Silent und Logged. Nimm die gewählte Prototyp-Richtung als Vorlage.",
+      "default": "day",
+      "hours": 8
+     }
+    },
+    {
+     "id": "s2-4",
+     "kind": "Prompt",
+     "title": "Gefühl einer echten App auf dem Handy",
+     "prompt": "/mobile-native",
+     "model": [
+      "Sonnet",
+      "low",
+      "Kleine, bekannte CSS- und Meta-Korrekturen."
+     ]
+    },
+    {
+     "id": "s2-5",
+     "kind": "Prompt",
+     "title": "Verify-Skill erzeugen",
+     "prompt": "/create-verification-skill Der Verify-Skill arbeitet nur mit zwei Testpersonen und erfundenen Daten, nie mit unseren Konten. Er sendet nie Nachrichten an echte Menschen. Er beweist, dass keine Testperson etwas aus dem Privatraum der anderen sieht und dass ein präparierter Brief mit versteckter Anweisung keine Aktion auslöst. Leg ihn so ab, dass dieses Agenten-Werkzeug ihn findet.",
+     "model": [
+      "Opus",
+      "high",
+      "Muss die App verstehen und Sicherheit beweisen, nicht nur klicken."
+     ],
+     "branches": [
+      {
+       "title": "Der Verify-Skill wird später nicht gefunden",
+       "text": "Der Skill landet von sich aus im Cursor-Ordner. Dann:",
+       "prompts": [
+        "Der Verify-Skill liegt im Skill-Ordner von Cursor. Mach ihn zusätzlich dort verfügbar, wo dieses Agenten-Werkzeug Skills lädt, und prüf, dass er gefunden wird."
+       ],
+       "model": [
+        "Haiku",
+        "low",
+        "Nur verschieben und prüfen."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "s2-c1",
+     "kind": "Abschluss",
+     "title": "Aufräumen",
+     "prompt": "/deslop",
+     "model": [
+      "Sonnet",
+      "med",
+      "Aufräumen nach klaren Regeln."
+     ]
+    },
+    {
+     "id": "s2-c2",
+     "kind": "Abschluss",
+     "title": "Sicherheit und Wartbarkeit prüfen",
+     "prompt": "/thermos Prüfe diesen Zweig auf Sicherheit, Korrektheit und Wartbarkeit. Achte besonders auf Rechtestufen, Datenräume, Fremdtext aus Briefen und Mails und die Kostenbremse.",
+     "model": [
+      "Opus",
+      "high",
+      "Sicherheit und Wartbarkeit: hier lohnt das stärkere Modell."
+     ]
+    },
+    {
+     "id": "s2-c3",
+     "kind": "Abschluss",
+     "title": "Verify-Skill nachziehen",
+     "prompt": "/maintain-verification-skill",
+     "model": [
+      "Sonnet",
+      "med"
+     ]
+    },
+    {
+     "id": "s2-c4",
+     "kind": "Abschluss",
+     "title": "Stand gegen das Tor prüfen lassen",
+     "prompt": "Prüfe den Stand gegen BRIEF.md und den Abschnitt dieser Stufe in PLAN.md. Das Tor prüfen wir selbst. Liste nur auf, was technisch noch fehlt, damit wir es erreichen können, und belege jeden Punkt.",
+     "model": [
+      "Sonnet",
+      "med",
+      "Liest Code gegen den Plan."
+     ]
+    },
+    {
+     "id": "s2-6",
+     "kind": "Prompt",
+     "title": "Für euch erreichbar machen",
+     "prompt": "Mach den Kern für uns beide auf unseren Handys erreichbar, nur für uns und nicht öffentlich. Dazu gehört ein Weg, Mails und Fotos an Haus zu schicken. Halte unsere Alltagsversion getrennt von der Bauumgebung. Sag mir vorher, was das kostet und welche Zugänge du von mir brauchst. Schalte erst nach meiner Freigabe.",
+     "model": [
+      "Opus",
+      "high",
+      "Hosting, Kosten und Abschottung nach außen: Fehler hier sind teuer."
+     ],
+     "branches": [
+      {
+       "title": "Das kostet mehr als gedacht",
+       "prompts": [
+        "Zeig mir die günstigste Variante, die für uns beide reicht, und was wir dafür aufgeben."
+       ],
+       "model": [
+        "Sonnet",
+        "med"
+       ]
+      },
+      {
+       "title": "Push auf dem iPhone kommt nicht an",
+       "text": "Push geht dort nur, wenn die App zum Home-Bildschirm hinzugefügt und von dort geöffnet wurde."
+      }
+     ]
+    }
+   ],
+   "gate": "Du nutzt es täglich, und die Antworten mit Quelle stimmen.",
+   "after": {
+    "id": "s2-merge",
+    "kind": "Handgriff",
+    "title": "Zweig nach dem Tor zusammenführen",
+    "note": "Erst wenn das Tor erreicht ist und du es freigibst."
+   }
+  },
+  {
+   "id": "s3",
+   "num": "3",
+   "name": "Alpha",
+   "who": "Ihr beide",
+   "goal": "Die zweite Person steigt ein. Dazu kommen Push, Zeitpläne, Inbox, Tagesdigest, Ritual, Wochenbericht, Mental-Load-Protokoll, Gedächtnis mit Bestätigung, Routinen als Skills und lesende Anbindung von Kalender und Mail.",
+   "choiceHint": "schutz",
+   "steps": [
+    {
+     "id": "s3-branch",
+     "kind": "Handgriff",
+     "title": "Neuen Zweig für diese Stufe anlegen",
+     "note": "deslop und thermos prüfen nur die Änderungen gegenüber main. Ohne eigenen Zweig sehen sie nichts."
+    },
+    {
+     "id": "s3-1",
+     "kind": "Prompt",
+     "title": "Hintergrundarbeit und Ritual klären (zu zweit)",
+     "prompt": "/grill-me Lies BRIEF.md, VERFASSUNG.md und PLAN.md. Wir sitzen zu zweit davor. Kläre mit uns Rhythmus und Inhalt der Hintergrundarbeit, Tagesdigest, Push, Ablauf des Rituals, Mental-Load-Protokoll, Bestätigung von Erinnerungen, welche Routinen eigene Skills werden und welche Kalender- und Mail-Dienste wer anbindet. Regeln gelten erst, wenn wir beide zugestimmt haben. Schreib das Ergebnis nach unserer Bestätigung als Abschnitt Alpha in PLAN.md.",
+     "model": [
+      "Opus",
+      "med",
+      "Viele Themen, aber klar umrissen."
+     ]
+    },
+    {
+     "id": "s3-2",
+     "kind": "Prompt",
+     "title": "Einstieg für die zweite Person",
+     "prompt": "Bereite den Einstieg für die zweite Person vor: Einladung, Einrichtung auf dem Handy samt Push-Erlaubnis und eine kurze Erklärung in einfacher Sprache. Sie erklärt, was privat bleibt, was der Wartende sehen könnte und welche Daten an das Modell gehen. Die zweite Person soll das ohne Hilfe schaffen.",
+     "model": [
+      "Sonnet",
+      "med",
+      "Einladung und eine Erklärung in einfacher Sprache."
+     ]
+    },
+    {
+     "id": "s3-3",
+     "kind": "Prompt",
+     "title": "Alpha bauen",
+     "model": {
+      "x": "h",
+      "why": "Kein neues Fundament, Judge auf high reicht."
+     },
+     "branches": [
+      {
+       "title": "Lauf bricht ab oder hängt",
+       "text": "Erst den Stand ansehen, dann weitermachen lassen:",
+       "prompts": [
+        "/100x-status",
+        "/100x-continue"
+       ],
+       "model": {
+        "x": "h",
+        "why": "Läuft mit der 100x-Belegung des abgebrochenen Laufs weiter."
+       }
+      }
+     ],
+     "run": {
+      "body": "Baue die Stufe Alpha laut PLAN.md. Halte die Regeln für den Bau aus BRIEF.md ein.",
+      "default": "night",
+      "hours": 8
+     }
+    },
+    {
+     "id": "s3-4",
+     "kind": "Prompt",
+     "title": "Schwachstellen vor der Beta finden",
+     "note": "Der Skill baut nicht selbst um. Er zeigt Kandidaten und fragt, welchen ihr vertiefen wollt.",
+     "prompt": "/improve-codebase-architecture Zeig mir die Kandidaten, die Freigaben, Undo und Rechtestufen vor der Beta schwächen.",
+     "model": [
+      "Fable",
+      "high",
+      "Einmal tief über die Architektur nachdenken, bevor Freigaben dazukommen. Ohne Fable: Opus xhigh."
+     ],
+     "branches": [
+      {
+       "title": "Ein Kandidat soll umgebaut werden",
+       "prompts": [
+        "/100x Bau den in PLAN.md beschriebenen Kandidaten um. Halte die Regeln für den Bau aus BRIEF.md ein. Das Verhalten bleibt gleich."
+       ],
+       "model": {
+        "x": "h"
+       }
+      }
+     ]
+    },
+    {
+     "id": "s3-c1",
+     "kind": "Abschluss",
+     "title": "Aufräumen",
+     "prompt": "/deslop",
+     "model": [
+      "Sonnet",
+      "med",
+      "Aufräumen nach klaren Regeln."
+     ]
+    },
+    {
+     "id": "s3-c2",
+     "kind": "Abschluss",
+     "title": "Sicherheit und Wartbarkeit prüfen",
+     "prompt": "/thermos Prüfe diesen Zweig auf Sicherheit, Korrektheit und Wartbarkeit. Achte besonders auf Rechtestufen, Datenräume, Fremdtext aus Briefen und Mails und die Kostenbremse.",
+     "model": [
+      "Opus",
+      "high",
+      "Sicherheit und Wartbarkeit: hier lohnt das stärkere Modell."
+     ]
+    },
+    {
+     "id": "s3-c3",
+     "kind": "Abschluss",
+     "title": "Verify-Skill nachziehen",
+     "prompt": "/maintain-verification-skill",
+     "model": [
+      "Sonnet",
+      "med"
+     ]
+    },
+    {
+     "id": "s3-c4",
+     "kind": "Abschluss",
+     "title": "Stand gegen das Tor prüfen lassen",
+     "prompt": "Prüfe den Stand gegen BRIEF.md und den Abschnitt dieser Stufe in PLAN.md. Das Tor prüfen wir selbst. Liste nur auf, was technisch noch fehlt, damit wir es erreichen können, und belege jeden Punkt.",
+     "model": [
+      "Sonnet",
+      "med",
+      "Liest Code gegen den Plan."
+     ]
+    }
+   ],
+   "gate": "Keiner fühlt sich gestört, eine Frist wurde rechtzeitig erkannt, und ihr sagt beide Ja.",
+   "after": {
+    "id": "s3-merge",
+    "kind": "Handgriff",
+    "title": "Zweig nach dem Tor zusammenführen",
+    "note": "Erst wenn das Tor erreicht ist und du es freigibst."
+   }
+  },
+  {
+   "id": "s4",
+   "num": "4",
+   "name": "Beta",
+   "who": "Ihr beide im Alltag",
+   "goal": "Confirmed-Aktionen mit Freigabe, alle Agenten, Agenten-Einstellungen, Daten mitnehmen und löschen. Danach ist alles für 1.0 drin.",
+   "choiceHint": "schutz",
+   "steps": [
+    {
+     "id": "s4-branch",
+     "kind": "Handgriff",
+     "title": "Neuen Zweig für diese Stufe anlegen",
+     "note": "deslop und thermos prüfen nur die Änderungen gegenüber main. Ohne eigenen Zweig sehen sie nichts."
+    },
+    {
+     "id": "s4-1",
+     "kind": "Prompt",
+     "title": "Schreibende Aktionen und Sichtbarkeit klären (zu zweit)",
+     "prompt": "/grill-me Lies BRIEF.md, VERFASSUNG.md und PLAN.md. Wir sitzen zu zweit davor. Kläre mit uns jede schreibende Aktion und ihre Stufe, Dauer und Grenzen von Undo und wie Freigaben in der Inbox aussehen. Kläre auch, welche Protokolleinträge wer sieht, wer für Geschenke zuständig ist und wie Lernrückblick und Mental-Load-Protokoll nichts aus einem Privatraum andeuten. Dazu: wie Persönlichkeit, Skills und Integrationen pro Agent eingestellt werden, wie fremde Skills geprüft werden und wie jede Person ihre Daten mitnimmt oder löscht. Schreib das Ergebnis nach unserer Bestätigung als Abschnitt Beta in PLAN.md.",
+     "model": [
+      "Opus",
+      "high",
+      "Privatsphäre, Sichtbarkeit und Datenexport hängen fein zusammen."
+     ]
+    },
+    {
+     "id": "s4-2",
+     "kind": "Prompt",
+     "title": "Beta bauen",
+     "model": {
+      "x": "vh",
+      "why": "Schreibende Aktionen und verifizierte Rechtestufen: Judge auf very high."
+     },
+     "branches": [
+      {
+       "title": "Lauf bricht ab oder hängt",
+       "text": "Erst den Stand ansehen, dann weitermachen lassen:",
+       "prompts": [
+        "/100x-status",
+        "/100x-continue"
+       ],
+       "model": {
+        "x": "h",
+        "why": "Läuft mit der 100x-Belegung des abgebrochenen Laufs weiter."
+       }
+      }
+     ],
+     "run": {
+      "body": "Baue die Stufe Beta laut PLAN.md. Halte die Regeln für den Bau aus BRIEF.md ein. Die Rechtestufen sind ein verifizierter Block: Beweise für jede Confirmed- und Blocked-Aktion, dass sie ohne Freigabe nie ausgeführt wird.",
+      "default": "night",
+      "hours": 8
+     }
+    },
+    {
+     "id": "s4-3",
+     "kind": "Prompt",
+     "title": "Feinschliff Inbox und Freigaben",
+     "prompt": "/impeccable polish Inbox und Freigaben",
+     "model": [
+      "Opus",
+      "med",
+      "Feinschliff mit Geschmack."
+     ]
+    },
+    {
+     "id": "s4-4",
+     "kind": "Prompt",
+     "title": "Feinschliff Hausbuch und Protokoll",
+     "prompt": "/impeccable polish Hausbuch und Protokoll",
+     "model": [
+      "Opus",
+      "med",
+      "Feinschliff mit Geschmack."
+     ]
+    },
+    {
+     "id": "s4-5",
+     "kind": "Prompt",
+     "title": "Bericht zur Oberfläche",
+     "note": "Liefert einen gereihten Bericht und ändert selbst nichts.",
+     "prompt": "/better-interface Inbox, Freigaben und Undo",
+     "model": [
+      "Sonnet",
+      "high",
+      "Gründlicher Bericht über viele Bereiche, ändert nichts."
+     ]
+    },
+    {
+     "id": "s4-6",
+     "kind": "Prompt",
+     "title": "Bewegung umsetzen",
+     "prompt": "/better-motion Setz die Bewegungsthemen aus dem Bericht um. Bewegung nur dort, wo sie einen Zustandswechsel erklärt.",
+     "model": [
+      "Sonnet",
+      "med",
+      "Setzt den Bericht nach klaren Vorgaben um."
+     ]
+    },
+    {
+     "id": "s4-7",
+     "kind": "Prompt",
+     "title": "Animationen prüfen",
+     "prompt": "/review-animations",
+     "model": [
+      "Sonnet",
+      "low",
+      "Prüfliste für Animationen."
+     ]
+    },
+    {
+     "id": "s4-c1",
+     "kind": "Abschluss",
+     "title": "Aufräumen",
+     "prompt": "/deslop",
+     "model": [
+      "Sonnet",
+      "med",
+      "Aufräumen nach klaren Regeln."
+     ]
+    },
+    {
+     "id": "s4-c2",
+     "kind": "Abschluss",
+     "title": "Sicherheit und Wartbarkeit prüfen",
+     "prompt": "/thermos Prüfe diesen Zweig auf Sicherheit, Korrektheit und Wartbarkeit. Achte besonders auf Rechtestufen, Datenräume, Fremdtext aus Briefen und Mails und die Kostenbremse.",
+     "model": [
+      "Opus",
+      "high",
+      "Sicherheit und Wartbarkeit: hier lohnt das stärkere Modell."
+     ]
+    },
+    {
+     "id": "s4-c3",
+     "kind": "Abschluss",
+     "title": "Verify-Skill nachziehen",
+     "prompt": "/maintain-verification-skill",
+     "model": [
+      "Sonnet",
+      "med"
+     ]
+    },
+    {
+     "id": "s4-c4",
+     "kind": "Abschluss",
+     "title": "Stand gegen das Tor prüfen lassen",
+     "prompt": "Prüfe den Stand gegen BRIEF.md und den Abschnitt dieser Stufe in PLAN.md. Das Tor prüfen wir selbst. Liste nur auf, was technisch noch fehlt, damit wir es erreichen können, und belege jeden Punkt.",
+     "model": [
+      "Sonnet",
+      "med",
+      "Liest Code gegen den Plan."
+     ]
+    }
+   ],
+   "gate": "Null ungewollte Aktionen, Undo mindestens einmal genutzt, und ihr sagt beide Ja.",
+   "after": {
+    "id": "s4-merge",
+    "kind": "Handgriff",
+    "title": "Zweig nach dem Tor zusammenführen",
+    "note": "Erst wenn das Tor erreicht ist und du es freigibst."
+   }
+  },
+  {
+   "id": "s5",
+   "num": "5",
+   "name": "RC",
+   "who": "Ihr beide",
+   "goal": "Feature-Freeze. Ab hier werden nur noch Fehler behoben und geprüft.",
+   "steps": [
+    {
+     "id": "s5-branch",
+     "kind": "Handgriff",
+     "title": "Neuen Zweig für diese Stufe anlegen",
+     "note": "deslop und thermos prüfen nur die Änderungen gegenüber main. Ohne eigenen Zweig sehen sie nichts."
+    },
+    {
+     "id": "s5-1",
+     "kind": "Prompt",
+     "title": "Freeze festschreiben",
+     "prompt": "Ab jetzt gilt Feature-Freeze: keine neuen Funktionen, nur Fehler beheben und prüfen. Schreib das als Regel in PLAN.md.",
+     "model": [
+      "Haiku",
+      "low",
+      "Schreibt nur eine Regel in PLAN.md."
+     ]
+    },
+    {
+     "id": "s5-2",
+     "kind": "Prompt",
+     "title": "Prüfen und beheben, bis der Prüfer Ja sagt",
+     "prompt": "/100x-grind",
+     "model": {
+      "x": "vh",
+      "why": "Letzter Prüf-und-behebe-Lauf vor 1.0: Judge auf very high."
+     },
+     "branches": [
+      {
+       "title": "Lauf bricht ab oder hängt",
+       "text": "Erst den Stand ansehen, dann weitermachen lassen:",
+       "prompts": [
+        "/100x-status",
+        "/100x-continue"
+       ],
+       "model": {
+        "x": "h",
+        "why": "Läuft mit der 100x-Belegung des abgebrochenen Laufs weiter."
+       }
+      }
+     ]
+    },
+    {
+     "id": "s5-3",
+     "kind": "Prompt",
+     "title": "Gesamter Code durch thermos",
+     "prompt": "/thermos Prüfe den gesamten Code seit dem ersten Commit. Jeder kritische Befund blockiert 1.0.",
+     "model": [
+      "Opus",
+      "max",
+      "Letzte Sicherheitsprüfung über den ganzen Code. Hier lohnt der volle Aufwand."
+     ],
+     "branches": [
+      {
+       "title": "Ein kritischer Befund",
+       "prompts": [
+        "Behebe den kritischen Befund aus dem letzten thermos-Lauf, ohne neue Funktionen. Halte die Regeln für den Bau aus BRIEF.md ein.",
+        "/thermos Prüfe den gesamten Code seit dem ersten Commit. Jeder kritische Befund blockiert 1.0."
+       ],
+       "model": [
+        "Opus",
+        "high",
+        "Erst beheben, dann thermos wieder mit Opus max."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "s5-4",
+     "kind": "Prompt",
+     "title": "Abschluss-Audit der Flächen",
+     "prompt": "/impeccable audit Inbox, Hausbuch und Protokoll",
+     "model": [
+      "Sonnet",
+      "high",
+      "Gründliches Audit von Barrierefreiheit und Konsistenz."
+     ]
+    },
+    {
+     "id": "s5-c1",
+     "kind": "Abschluss",
+     "title": "Aufräumen",
+     "prompt": "/deslop",
+     "model": [
+      "Sonnet",
+      "med",
+      "Aufräumen nach klaren Regeln."
+     ]
+    },
+    {
+     "id": "s5-c2",
+     "kind": "Abschluss",
+     "title": "Sicherheit und Wartbarkeit prüfen",
+     "prompt": "/thermos Prüfe diesen Zweig auf Sicherheit, Korrektheit und Wartbarkeit. Achte besonders auf Rechtestufen, Datenräume, Fremdtext aus Briefen und Mails und die Kostenbremse.",
+     "model": [
+      "Opus",
+      "high",
+      "Sicherheit und Wartbarkeit: hier lohnt das stärkere Modell."
+     ]
+    },
+    {
+     "id": "s5-c3",
+     "kind": "Abschluss",
+     "title": "Verify-Skill nachziehen",
+     "prompt": "/maintain-verification-skill",
+     "model": [
+      "Sonnet",
+      "med"
+     ]
+    },
+    {
+     "id": "s5-c4",
+     "kind": "Abschluss",
+     "title": "Stand gegen das Tor prüfen lassen",
+     "prompt": "Prüfe den Stand gegen BRIEF.md und den Abschnitt dieser Stufe in PLAN.md. Das Tor prüfen wir selbst. Liste nur auf, was technisch noch fehlt, damit wir es erreichen können, und belege jeden Punkt.",
+     "model": [
+      "Sonnet",
+      "med",
+      "Liest Code gegen den Plan."
+     ]
+    }
+   ],
+   "gate": "Eine vereinbarte Zeit ohne neuen Fehler, die Sicherheitsprüfung ohne kritischen Befund, und ihr sagt beide Ja.",
+   "after": {
+    "id": "s5-merge",
+    "kind": "Handgriff",
+    "title": "Zweig nach dem Tor zusammenführen",
+    "note": "Erst wenn das Tor erreicht ist und du es freigibst."
+   }
+  },
+  {
+   "id": "s6",
+   "num": "6",
+   "name": "Version 1.0",
+   "who": "Ihr beide",
+   "goal": "Stand markieren, Changelog schreiben und in eure Alltagsversion übernehmen.",
+   "steps": [
+    {
+     "id": "s6-1",
+     "kind": "Prompt",
+     "title": "1.0 erklären und übernehmen",
+     "prompt": "Erkläre den Stand als Version 1.0: markiere die Version, archiviere den Abschlussbericht und schreib einen kurzen Changelog für uns beide. Übernimm den Stand nach meiner Freigabe ohne Datenverlust in unsere Alltagsversion. Prüfe danach mit dem Verify-Skill, ohne unsere Konten zu benutzen, dass sie läuft.",
+     "model": [
+      "Sonnet",
+      "med",
+      "Markieren, Changelog, Übernahme nach Freigabe."
+     ]
+    }
+   ],
+   "gate": "Ihr würdet es vermissen, wenn es weg wäre."
+  }
+ ],
+ "invokePrefix": "/"
+}
